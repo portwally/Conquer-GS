@@ -39,7 +39,7 @@ cadius ADDFILE build/conquer.po /CONQUER.GS/ "build/CONQUER.SOUND#060000" > /dev
 cp build/gfx/conquer.help "build/CONQUER.HELP#060000"
 cadius ADDFILE build/conquer.po /CONQUER.GS/ "build/CONQUER.HELP#060000" > /dev/null
 # the title picture (a Super Hi-Res screen image, $C1), shown at start
-cp assets/title.shr "build/CONQUER.TITLE#C10000"
+cp art/title.shr "build/CONQUER.TITLE#C10000"
 cadius ADDFILE build/conquer.po /CONQUER.GS/ "build/CONQUER.TITLE#C10000" > /dev/null
 # the screen on QUIT: Conquer GS 2 (a Super Hi-Res screen image, $C1)
 cp build/gfx/conquer.quit "build/CONQUER.QUIT#C10000"

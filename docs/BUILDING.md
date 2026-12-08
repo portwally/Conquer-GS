@@ -47,7 +47,7 @@ tests. To just play, download the disk from the
    the program's labels to `build/equates.lua` for the test scripts.
 5. Cadius makes `build/conquer.po`, an 800K ProDOS disk with ProDOS 2.4.3,
    CONQUER.SYSTEM, CONQUER.DATA, CONQUER.SOUND, CONQUER.TITLE (the title
-   picture, from `assets/title.shr`), CONQUER.HELP (the instruction
+   picture, from `art/title.shr`), CONQUER.HELP (the instruction
    pages) and CONQUER.QUIT (the screen shown on QUIT, about Conquer GS 2;
    its QR code from `assets/qr-v2.txt`), and an ICONS folder with
    CONQUER.ICONS, the GS/OS Finder's icon for CONQUER.SYSTEM.
@@ -76,7 +76,7 @@ under a test. MAME captures the mouse; switch away with Cmd-Tab.
 | `tools/*.lua` | test and measuring scripts for MAME (below) |
 | `tools/*check.py`, `tools/shr2png.py` | check recordings, turn screen dumps into PNGs |
 | `tools/merlin32` | Merlin 32 assembler, built from the v1.2b2 source |
-| `assets/title.shr` | the title picture (Super Hi-Res screen image: 320 mode, 16 palettes) |
+| `art/title.shr` | the title picture (Super Hi-Res screen image: 320 mode, 16 palettes) |
 | `assets/sounds/` | the recorded shots (CC0), prepared for the chip, and their credits |
 | `vendor/` | ProDOS 2.4.3 and Merlin's macro library |
 | `docs/` | these documents and the README's screenshots |

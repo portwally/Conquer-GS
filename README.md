@@ -1,4 +1,4 @@
-![Conquer GS title screen](docs/images/title.png)
+![Conquer GS title screen](art/title.png)
 
 # Conquer GS
 
@@ -37,13 +37,13 @@ with Ensoniq sound and music.
 
 | | |
 |---|---|
-| ![The start of a game](docs/images/start.png) | ![A base](docs/images/base.png) |
+| ![The start of a game](docs/screens/start.png) | ![A base](docs/screens/base.png) |
 | The start of a game on Green Valley: a command center and your first units | A base with a radar center, a refinery, a guard tower and a turret |
-| ![An attack on the base](docs/images/defense.png) | ![The enemy's base](docs/images/enemy-base.png) |
+| ![An attack on the base](docs/screens/defense.png) | ![The enemy's base](docs/screens/enemy-base.png) |
 | The enemy attacks; the turret and the guard tower fire back | The enemy's base: barracks, war factory, refinery, power plant and guard towers |
-| ![A battle](docs/images/battle.png) | ![River Crossing](docs/images/river-crossing.png) |
+| ![A battle](docs/screens/battle.png) | ![River Crossing](docs/screens/river-crossing.png) |
 | A fight at the enemy base | River Crossing: a refinery by the ore, with its name tag |
-| ![Build icons](docs/images/build-icons.png) | ![Mission accomplished](docs/images/win.png) |
+| ![Build icons](docs/screens/build-icons.png) | ![Mission accomplished](docs/screens/win.png) |
 | Build icons show their name and price | Mission accomplished |
 
 ## Download and play
@@ -87,7 +87,7 @@ To stop for a moment, press Esc: the pause panel also lists the controls, and fr
 
 ### Starting a game
 
-![The mission setup screen](docs/images/options.png)
+![The mission setup screen](docs/screens/options.png)
 
 Click (or press a key) on the title. On the mission setup screen choose:
 

@@ -17,7 +17,7 @@ banks 0 and 1 and never returns to ProDOS.
 
 1. The text screen shows CONQUER GS and LOADING; the loader prints a dot for
    every 4K it reads.
-2. CONQUER.TITLE (a Super Hi-Res screen image, from `assets/title.shr`)
+2. CONQUER.TITLE (a Super Hi-Res screen image, from `art/title.shr`)
    loads straight into screen memory in bank $E1, not shown yet.
 3. CONQUER.DATA (the packed graphics, maps, options screen and name tags)
    loads into bank $0C.
@@ -522,7 +522,7 @@ the enemy red.
 - The terrain tiles (grass, dirt roads, water, ore, trees, rocks, concrete)
   are drawn procedurally, with edges where they meet other ground.
 - The options screen, the name tags, the banners and the fonts are drawn
-  there too; the title picture is `assets/title.shr`.
+  there too; the title picture is `art/title.shr`.
 
 ## Performance
 

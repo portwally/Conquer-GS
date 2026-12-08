@@ -12,3 +12,8 @@ src/error_output.txt
 # macOS and local settings
 .DS_Store
 .claude/settings.local.json
+
+# MAME's own folders when it runs from here
+cfg/
+nvram/
+snap/

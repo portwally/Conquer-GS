@@ -2880,14 +2880,14 @@ def write_png(path, img, scale=2):
         f.write(chunk(b'IEND', b''))
 
 
-TITLE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'title.shr')
+TITLE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'title.shr')
 PROMPT = "CLICK TO START"
 PROMPT_UP = 2                   # rows above the bottom palette band
 
 
 def title_prompt(outdir):
     """The CLICK TO START line (and the copyright under it) drawn on the
-    title picture (assets/title.shr,
+    title picture (art/title.shr,
     a Super Hi-Res screen image): centered near the bottom, PROMPT_UP rows
     above the bottom palette band's top, in each row's palette's brightest
     color with a dark outline: packed pixels with 0 for see-through, and
