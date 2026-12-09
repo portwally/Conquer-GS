@@ -62,7 +62,10 @@ sub = emu.add_machine_frame_notifier(function()
   if at and raw == at + 30 and not shown then manager.machine.natkeyboard:post("x") end
   if at and raw > at + 8 and not shown and quitshown(97) then
     shown = raw
-    check(quitshown(1), string.format("Conquer GS 2's page, byte for byte (%d frames)", raw - at))
+  end
+  if shown and raw == shown + 2 then     -- (two frames on: the MVN that
+    check(quitshown(1), string.format(   --   puts it there may be under way)
+      "Conquer GS 2's page, byte for byte (%d frames)", shown - at))
     G.dump("quitpage")
   end
   if shown and raw == shown + 60 then

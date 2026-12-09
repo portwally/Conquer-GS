@@ -44,9 +44,14 @@ game shares the machine with it, and GS/OS keeps blocks in the lowest
 banks ($02-$04 on a 2 MB IIgs) and the top ones. At start `memgrab` asks
 the Memory Manager for each of the game's, whole and at its place
 (`NewHandle`: locked, fixed, not crossing a bank, at exactly that
-address - attributes $C012, under an ID of its own). If a bank is not to
-be had, a message says so (the IIgs too small, or the memory in use) and
-a key quits.
+address - attributes $C012, under an ID of its own). Where GS/OS holds
+some of them (System 6.1 with Marinetti, NetWorker and the like loaded
+at startup, as from GSCade), `memgrab` takes the first run of eight free
+banks above $0D instead and copies what is in $06-$0D there (`memcopy`,
+eight MVNs): GS/OS's memory is kept there while the game uses $06-$0D,
+and QUIT puts it back (`memsave` is that run's first bank; $06 when the
+game got its own banks and nothing is copied). With no such run either,
+a message says so and a key quits.
 
 | Bank | What |
 |------|------|
@@ -545,7 +550,10 @@ QR code for it (`assets/qr-v2.txt`, made once with the segno library:
 `https://portwally.github.io/Conquer-GS/`; each module 4 pixels wide and 3
 high, about square on the IIgs's tall pixels). The loader needs page zero
 as ProDOS has it (it prints its dots with COUT), so `zrest` puts it back
-first; the file goes into CONQUER.DATA's bank, no longer needed, and from
+first, and then GS/OS's memory goes back into $06-$0D (`memcopy`, when
+it was kept elsewhere): ProDOS under GS/OS may need it. The file goes
+into CONQUER.DATA's bank, no longer needed (or, where GS/OS's memory was
+kept, that run's bank for it, now free), and from
 there onto the screen with one MVN, so it doesn't build up line by line
 while the disk turns. A key, or the mouse button read straight from the
 ADB (the game's mouse code keeps its state in page zero), goes on.
@@ -556,5 +564,4 @@ register as they were at the start (`ZPKEEP`, `oldvideo`, `oldshadow`),
 the text screen on, emulation mode, then ProDOS's QUIT call - to the
 program selector (Bitsy Bye on the game disk), or, started from the
 Finder, back to GS/OS. GS/OS needs both its memory left alone and page
-zero as it was (`zrest` again: the loader used it); without them it
-hangs on its way back.
+zero as it was; without them it hangs on its way back.

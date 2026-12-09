@@ -68,8 +68,9 @@ KBDSTRB  equ   $C010            ; read: done with that key
 
 * The game's banks: $06 to TOPBANK. Started from GS/OS, which stays in
 * memory to come back to after QUIT, the game shares the machine with
-* it: GS/OS keeps blocks in the lowest banks ($02-$04) and the top ones,
-* so the game's sit in between (and memgrab asks for each of them)
+* it: memgrab asks for each of them. Where GS/OS holds some (6.1 with
+* Marinetti and the like), it gets the first run of as many free banks
+* and keeps GS/OS's memory there while the game runs; QUIT puts it back
 LOWBANK  equ   $06              ; the lowest of them
 TOPBANK  equ   $0D              ; the highest
 BGBANK   equ   $06
@@ -9209,7 +9210,8 @@ setpalette
 * QUIT on the mission setup, and the memory the game asks for
 
 * quit: Conquer GS 2's page (quitpic), then the machine as ProDOS had
-* it - the banks given back to the Memory Manager, the sound halted, no
+* it - GS/OS's memory back in the game's banks (memcopy), the banks
+* given back to the Memory Manager, the sound halted, no
 * mouse report waiting, page zero, the text screen, NEWVIDEO and
 * shadowing as at the start, emulation mode - then ProDOS's QUIT: to the
 * program selector, or, started from the Finder, back to GS/OS (which
@@ -9227,6 +9229,29 @@ quit     phk                    ; (the data bank: ours)
          bne   :halt
 :nos     lda   #0
          tcd
+         sep   #$20
+         mx    %10
+         jsr   zrest            ; (from the game's banks: before memcopy)
+         rep   #$20
+         mx    %00
+         ldx   memsave          ; GS/OS's memory back in the game's banks
+         ldy   #LOWBANK         ;   (before ProDOS is called again: under
+         jsr   memcopy          ;   GS/OS it may need what is there)
+         lda   memsave          ; from now on CONQUER.QUIT and page zero
+         clc                    ;   go to $0C's bank in the run (free
+         adc   #DATABANK-LOWBANK ;  now), or to $0C itself
+         sep   #$20
+         mx    %10
+         sta   zrestl+3
+         sta   :zs+3
+         ldx   #0               ; (page zero as at the start kept there:
+:zl      lda   $00,x            ;   the loader uses it, zrest puts it
+:zs      stal  ZPKEEP,x         ;   back)
+         inx
+         cpx   #$100
+         bne   :zl
+         rep   #$20
+         mx    %00
          jsr   quitpic
          jsr   memfree
          sep   #$20
@@ -9236,7 +9261,7 @@ quit     phk                    ; (the data bank: ours)
          lda   MOUSEDAT
          bra   :drain
 :drained sta   KBDSTRB
-         jsr   zrest
+         jsr   zrest            ; (the loader used it)
          lda   oldshadow
          sta   SHADOW
          lda   oldvideo
@@ -9256,30 +9281,32 @@ quitp    dfb   4,0,0,0,0,0,0
          mx    %10
 * zrest: page zero as it was at the start (8-bit A, 16-bit X)
 zrest    ldx   #0
-:z       ldal  ZPKEEP,x
+zrestl   ldal  ZPKEEP,x         ; (zrestl+3: the bank, set by quit)
          sta   $00,x
          inx
          cpx   #$100
-         bne   :z
+         bne   zrestl
          rts
 
          mx    %00
 * quitpic: CONQUER.QUIT - what Conquer GS 2 has more, its page and a QR
 * code - on the screen until a key or a click (without it: nothing).
-* Read with page zero as ProDOS has it (the loader prints its dots),
-* into CONQUER.DATA's bank (done with), then onto the screen at once.
+* Read with page zero as ProDOS has it (quit put it back: the loader
+* prints its dots), into CONQUER.DATA's bank (done with) - or, where
+* GS/OS's memory was kept in a run of banks (memsave), into that run's
+* (back where it was) - then onto the screen at once.
 quitpic  sep   #$20
          mx    %10
-         jsr   zrest
+         lda   zrestl+3         ; (the bank quit chose)
+         sta   :mv+2
          sec
          xce
          mx    %11
+         sta   lfbank
          lda   #<quitname
          sta   lfname
          lda   #>quitname
          sta   lfname+1
-         lda   #DATABANK
-         sta   lfbank
          stz   lfaddr
          stz   lfaddr+1
          stz   lfsize
@@ -9294,7 +9321,7 @@ quitpic  sep   #$20
          ldx   #0
          ldy   #$2000
          lda   #$7FFF
-         mvn   DATABANK,^SHR
+:mv      dfb   $54,^SHR,DATABANK ; mvn (:mv+2: the bank it was read to)
          phk
          plb
          sep   #$20
@@ -9328,9 +9355,10 @@ oldshadow dw   0                ;   the start
 * memgrab: every bank the game uses (LOWBANK to TOPBANK) from the Memory
 * Manager, whole, at its place, under an ID of our own: under GS/OS
 * they may hold its blocks, and a ProDOS 8 program may use only memory
-* it was given. Not to be had: a message (the IIgs too small, or the
-* memory in use), and QUIT. (Emulation mode, 8 bits; the firmware has
-* the tools started.)
+* it was given. Where some are taken, the first run of as many free
+* banks from there up instead (memsave): what is in the game's banks
+* (GS/OS's) is kept there until QUIT. No run: a message, and QUIT.
+* (Emulation mode, 8 bits; the firmware has the tools started.)
 memgrab  clc
          xce
          rep   #$30
@@ -9343,7 +9371,11 @@ memgrab  clc
          sta   memid
          ldx   #$1F02           ; CompactMem
          jsl   TOOLS
-         lda   #LOWBANK
+         lda   #LOWBANK         ; (the run from LOWBANK first)
+         sta   memsave
+:run     lda   memsave          ; (a run past $DF: none)
+         cmp   #$E0+LOWBANK-TOPBANK
+         bcs   :fail
          sta   membank
 :bank    pha                    ; NewHandle: room for the handle,
          pha
@@ -9359,40 +9391,43 @@ memgrab  clc
          jsl   TOOLS
          pla
          pla
-         bcs   :fail
+         bcs   :next
          inc   membank
          lda   membank
-         cmp   #TOPBANK+1
+         sec
+         sbc   memsave
+         cmp   #TOPBANK-LOWBANK+1
          bne   :bank
+         ldx   #LOWBANK         ; (what GS/OS has in the game's banks:
+         ldy   memsave          ;   kept in the run)
+         jsr   memcopy
          sec
          xce
          mx    %11
          rts
          mx    %00
+:next    lda   memid            ; (that bank taken: the run given back,
+         pha                    ;   the next from the bank after it, and
+         ldx   #$1102           ;   past the game's: GS/OS's are kept
+         jsl   TOOLS            ;   there) DisposeAll
+         lda   membank
+         inc
+         cmp   #TOPBANK+1
+         bcs   :keep
+         lda   #TOPBANK+1
+:keep    sta   memsave
+         bra   :run
 :fail    jsr   memfree          ; (what we got: back)
-         pha                    ; TotalMem: 1 MB at least?
-         pha
-         ldx   #$1D02
-         jsl   TOOLS
-         pla
-         pla
          sec
          xce
          mx    %11
          jsr   HOME
          ldy   #0
-         cmp   #$10
-         bcs   :inuse
 :m1      lda   memmsg,y
          beq   :key
          jsr   COUT
          iny
          bra   :m1
-:inuse   lda   inusemsg,y
-         beq   :key
-         jsr   COUT
-         iny
-         bra   :inuse
 :key     sta   KBDSTRB
 :wait    lda   KBD
          bpl   :wait
@@ -9418,15 +9453,38 @@ memfree  lda   memid
 :rts     rts
 memid    dw    0
 membank  dw    0
+memsave  dw    LOWBANK          ; the run's first bank (LOWBANK: the game's own)
+
+* memcopy: (16 bits) the game's banks' worth, LOWBANK-TOPBANK's many,
+* from bank X up to bank Y up (the same: nothing)
+memcopy  sty   membank
+         cpx   membank
+         beq   :x
+         txa
+         sep   #$20
+         sta   :op+2            ; (mvn: to, from)
+         tya
+         sta   :op+1
+         rep   #$20
+         lda   #TOPBANK-LOWBANK+1
+         sta   membank
+:b       lda   #$FFFF
+         ldx   #0
+         ldy   #0
+:op      dfb   $54,0,0          ; mvn
+         phk
+         plb
+         sep   #$20
+         inc   :op+1
+         inc   :op+2
+         rep   #$20
+         dec   membank
+         bne   :b
+:x       rts
 memmsg   dfb   $8D,$8D,$8D,$8D,$8D,$8D,$8D,$8D
-         asc   "     CONQUER GS NEEDS AN APPLE IIGS",8D
-         asc   "     WITH AT LEAST 1 MB OF MEMORY.",8D,8D
-         asc   "     PRESS A KEY.",00
-inusemsg dfb   $8D,$8D,$8D,$8D,$8D,$8D,$8D,$8D
-         asc   "     CONQUER GS NEEDS MEMORY THAT",8D
-         asc   "     THE SYSTEM IS USING. START IT FROM",8D
-         asc   "     ITS OWN DISK, OR WITH FEWER DESK",8D
-         asc   "     ACCESSORIES AND INITS.",8D,8D
+         asc   "     CONQUER GS NEEDS AN APPLE IIGS WITH",8D
+         asc   "     1 MB OF MEMORY, 512K OF IT FREE.",8D
+         asc   "     FEWER INITS MAY HELP.",8D,8D
          asc   "     PRESS A KEY.",00
 
 *-------------------------------------------------------------------
